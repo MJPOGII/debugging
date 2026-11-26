@@ -4,11 +4,12 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 public class SessionManager {
+
     private static final String PREFS_NAME = "session_prefs";
     private static final String KEY_EMAIL = "logged_in_email";
 
     private final SharedPreferences prefs;
-    private String currentEmail; // in-memory session
+    private String currentEmail;
 
     public SessionManager(Context context) {
         this.prefs = context.getApplicationContext()
@@ -17,6 +18,7 @@ public class SessionManager {
 
     public void createSession(String email, boolean rememberMe) {
         currentEmail = email;
+
         if (rememberMe) {
             prefs.edit().putString(KEY_EMAIL, email).apply();
         } else {
@@ -26,7 +28,10 @@ public class SessionManager {
 
     /** @return the logged-in email, or null if nobody is logged in. */
     public String getLoggedInEmail() {
-        if (currentEmail != null) return currentEmail;
+        if (currentEmail != null) {
+            return currentEmail;
+        }
+
         return prefs.getString(KEY_EMAIL, null);
     }
 
@@ -36,5 +41,8 @@ public class SessionManager {
 
     public void logout() {
         currentEmail = null;
+
+        // Clear the saved login session.
+        prefs.edit().remove(KEY_EMAIL).apply();
     }
 }

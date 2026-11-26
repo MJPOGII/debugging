@@ -1,3 +1,4 @@
+
 package com.example.appdev_debugging.data;
 
 import com.example.appdev_debugging.data.model.User;
@@ -23,10 +24,17 @@ public class InMemoryUserRepository implements UserRepository {
 
     @Override
     public synchronized boolean add(User user) {
-        if (exists(user.getEmail())) {
+        if (user == null || user.getEmail() == null) {
             return false;
         }
-        usersByEmail.put(user.getEmail(), user);
+
+        String normalizedEmail = normalize(user.getEmail());
+
+        if (usersByEmail.containsKey(normalizedEmail)) {
+            return false;
+        }
+
+        usersByEmail.put(normalizedEmail, user);
         return true;
     }
 
@@ -34,4 +42,3 @@ public class InMemoryUserRepository implements UserRepository {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 }
-
